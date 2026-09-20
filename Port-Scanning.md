@@ -22,8 +22,11 @@ aggressive-but-sane timing template, `--top-ports 100` keeps phase 1
 fast, and `-sV --open` probes service versions while reporting only
 open ports. After scanning, open ports are echoed to the console.
 
-> Some nmap features (SYN scans, OS detection) need raw sockets, run
-> Kraken with `sudo` for those. See [[Usage]].
+> Some nmap features (SYN scans, OS detection) need a raw socket. On a
+> native Debian/Kali host, run Kraken with `sudo` for those. Inside the
+> rootless podman box (Fedora, Bazzite, ...), raw sockets are unavailable
+> even as root, so Kraken automatically falls back to an unprivileged TCP
+> connect scan for the two phases above. See [[Usage]].
 
 ### `/dev/tcp` fallback (no nmap)
 
