@@ -1,33 +1,64 @@
 # Modules
 
-Kraken's functionality lives in independent **tentacle modules** under
-`lib/modules/`. Each one is selected from the [[Usage|main menu]],
-prompts for a target, validates it, runs its steps and writes results
-into the current session.
+Each module is a command (`kraken <module> [options]`) and a menu entry. A missing value is asked for. Results go to a folder of the current session: see [Sessions & Output](Sessions-and-Output).
 
-| Key | Module | Page | Primary tools |
-|-----|--------|------|---------------|
-| 1 | Reconnaissance | [[Reconnaissance]] | `dig` / `host`, `subfinder`, `whois` |
-| 2 | Port scanning | [[Port Scanning]] | `nmap`, `/dev/tcp` |
-| 3 | Web enumeration | [[Web Enumeration]] | `curl` |
-| 4 | Vulnerability assessment | [[Vulnerability Assessment]] | `openssl`, `curl` |
-| 5 | Reporting | [[Reporting]] | none (aggregates files) |
+## recon (menu 1)
 
-## Shared contract
+`kraken recon --target <domain|ip>`. Needs dig.
 
-Every module:
+| Step | Tool | File in `recon_<target>/` |
+|---|---|---|
+| Reachability | ping (1 packet) | none: a silent host is a warning, ICMP is often filtered |
+| DNS records A, AAAA, MX, NS, TXT, CNAME | dig | `dns_records.txt` |
+| Subdomains | subfinder | `subdomains.txt` (skipped with a warning if subfinder is missing) |
+| WHOIS | whois | `whois.txt` (skipped if whois is missing) |
+| Reverse DNS of the first A record | dig -x | `reverse_dns.txt` |
 
-- exposes a single entry point `kraken_<name>_run`,
-- writes into `${KRAKEN_OUTPUT_DIR}/<name>_<target>/`,
-- validates input with `kraken_valid_target`,
-- degrades gracefully when an external tool is missing.
+A failed step is logged, the others still run, and the command returns 1.
 
-See [[Architecture]] for the full module contract and
-[[Extending Kraken]] to add your own.
+## scan (menu 2)
 
-## Graceful degradation
+`kraken scan --target <domain|ip>`. Needs nmap.
 
-Modules never hard-fail on a missing tool. For example, the recon
-module prefers `dig`, falls back to `host`, then `nslookup`, then
-`getent`. The scan module uses `nmap` when present and a pure-Bash
-`/dev/tcp` probe otherwise. Install only what you need.
+| Step | nmap options | File in `scan_<target>/` |
+|---|---|---|
+| Quick scan | `-Pn -T4 --top-ports 100` | `nmap_quick.txt` |
+| Services, only if the quick scan succeeded | `-Pn -sV --open` | `nmap_services.txt` |
+
+Without a raw socket both run with `--unprivileged`. A failure returns nmap's exit code.
+
+## web (menu 3)
+
+`kraken web --url <url>`. Needs curl. The URL must answer, else the module stops.
+
+| Step | File in `web_<host_port_path>/` |
+|---|---|
+| HTTP headers (`curl -I`) | `headers.txt` |
+| Common paths: admin, login, api, .git, .env and more, `KRAKEN_WEB_JOBS` at a time | `directories.txt`: `FOUND` (200), `AUTH` (401), `FORBIDDEN` (403) |
+| Technology hints: WordPress, Drupal, Joomla in the page, `Server` and `X-Powered-By` headers | `technologies.txt` |
+| robots.txt | `robots.txt` |
+
+## vuln (menu 4)
+
+`kraken vuln --target <host> [--port <n>]`. Needs curl; the TLS check also needs openssl. The port defaults to 443.
+
+| Check | Finding written to `vuln_<target>/findings.txt` |
+|---|---|
+| TLS certificate on `target:port` | saved as `ssl_cert.txt`; no TLS is a warning |
+| `OPTIONS` on `http://target` | `HTTP_METHODS: Allow: ...` |
+| X-Frame-Options, Content-Security-Policy, Strict-Transport-Security | `MISSING_HEADER: <name>` for each missing one |
+| `Server` header | `INFO_DISCLOSURE: Server: ...` |
+
+A basic assessment: use specialized tools for in-depth testing.
+
+## report (menu 5)
+
+`kraken report --session <name>`. Reads every module folder of the session and writes `REPORT_<YYYYMMDD_HHMMSS>.txt` and `.md`:
+
+- a summary: findings, hosts, open ports, targets;
+- one section per module with its key results;
+- recommendations drawn from the findings.
+
+## sessions
+
+`kraken sessions` lists the sessions, newest first, with their size and file count.

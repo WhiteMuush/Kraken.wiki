@@ -1,56 +1,30 @@
 # Kraken Wiki
 
-**Kraken** is a modular Bash penetration-testing orchestrator. It wires
-reconnaissance, port scanning, web enumeration, lightweight
-vulnerability checks and reporting into a single interactive menu, with
-structured per-session output and graceful degradation when a tool is
-missing.
+**Kraken** chains reconnaissance, port scanning, web enumeration, light vulnerability checks and reporting. Use the menu, or run one command per module. Every value is validated, every run lands in a named session folder, and a failed tool is reported as a failure.
 
-> ⚠️ **For educational and authorized security testing only.** Always
-> obtain explicit written permission before testing systems you do not
-> own. See [[Disclaimer & Legal]].
+> **Authorized use only.** Run it only against systems you are explicitly permitted to test. See [Disclaimer & Legal](Disclaimer-&-Legal).
 
----
+| If you want to | Read |
+|---|---|
+| Install it and run a first recon | [Installation](Installation), then [Usage](Usage) |
+| Know what each module does and writes | [Modules](Modules) |
+| Find your results | [Sessions & Output](Sessions-and-Output) |
+| Tune it with environment variables | [Configuration](Configuration) |
+| Understand the code | [Architecture](Architecture) |
+| Add a module | [Extending Kraken](Extending-Kraken) |
+| Fix a problem | [Troubleshooting](Troubleshooting) |
 
-## Start here
+## At a glance
 
-| If you want to…                         | Go to |
-|-----------------------------------------|-------|
-| Install Kraken and its tools            | [[Installation]] |
-| Launch and drive the menu               | [[Usage]] |
-| Understand how it is built              | [[Architecture]] |
-| Read what each module does              | [[Modules]] |
-| Tune behaviour with environment vars    | [[Configuration]] |
-| Find where results are written          | [[Output Structure]] |
-| Add a new tentacle                       | [[Extending Kraken]] |
-| Contribute code                          | [[Contributing]] |
-| Ask a common question                    | [[FAQ]] |
+| Command | Menu | What it does |
+|---|---|---|
+| `recon --target` | 1 | ping, DNS records, subdomains, WHOIS, reverse DNS |
+| `scan --target` | 2 | nmap: top 100 ports, then service detection |
+| `web --url` | 3 | headers, common paths, technology hints, robots.txt |
+| `vuln --target [--port]` | 4 | TLS certificate, HTTP methods, missing security headers |
+| `report` | 5 | text and Markdown report of the session |
+| `sessions` | | list the sessions |
 
-## The modules at a glance
-
-| Key | Module | Summary |
-|-----|--------|---------|
-| 1 | [[Reconnaissance]] | DNS (A/AAAA/MX/NS/TXT/CNAME), subdomains, WHOIS, reverse DNS |
-| 2 | [[Port Scanning]] | nmap quick + service detection, `/dev/tcp` fallback |
-| 3 | [[Web Enumeration]] | HTTP headers, parallel directory probing, tech detection, robots.txt |
-| 4 | [[Vulnerability Assessment]] | SSL/TLS, allowed HTTP methods, missing security headers |
-| 5 | [[Reporting]] | Aggregate the session into a plaintext **and** Markdown report |
-
-## Design principles
-
-- **Modular tentacles.** Each module under `lib/modules/` is independent
-  and replaceable. See [[Architecture]].
-- **Automation-first.** The interactive menu walks an operator through a
-  full assessment in a few keystrokes.
-- **Lightweight.** Pure Bash, no Python runtime, no daemons.
-- **Structured output.** One folder per session, one subfolder per
-  module/target, an aggregated report at the end. See
-  [[Output Structure]].
-- **Graceful degradation.** A missing tool produces a warning, never an
-  abort. Install only what you need.
-
-## Project links
-
-- Repository: <https://github.com/WhiteMuush/Kraken>
-- Author: Melvin PETIT ([linktree](https://linktr.ee/melvinpetit))
-- License: MIT
+- Bash 4.4+. The tools come from `box.conf`, installed by `install.sh` or by the RedZone box.
+- No install at run time: a missing tool is reported, never installed behind your back.
+- Version 2.0.0, MIT. See [Changelog](Changelog).

@@ -1,71 +1,33 @@
 # Installation
 
-Kraken is a set of Bash scripts. There is nothing to compile and no
-package to install, you clone the repository and run the entry point.
-External tools are optional and only required by the modules that use
-them.
+`box.conf` is the single list of tools. Two ways to get them.
 
-## Prerequisites
-
-| Requirement | Why |
-|-------------|-----|
-| **Bash ≥ 4.0** | `mapfile`, `${var,,}`, namerefs and other modern features |
-| `coreutils` / `findutils` | session handling and report aggregation |
-| `ping` | connectivity test (`test_connectivity`) |
-| `sudo` | only for raw-socket scans such as nmap SYN scans |
-
-Everything else degrades gracefully: if a tool is missing, the module
-prints a warning and skips that step.
-
-## Clone and run
+## Native (Debian, Ubuntu, Kali)
 
 ```bash
 git clone https://github.com/WhiteMuush/Kraken.git
 cd Kraken
-chmod +x kraken.sh
-sudo ./kraken.sh
+./install.sh --dry-run     # shows what will be installed, changes nothing
+sudo ./install.sh
 ```
 
-`sudo` is only needed if you intend to use scans that require raw
-sockets. For passive recon or web checks you can run it unprivileged.
+- Debian packages from `packages=` through apt: nmap, bind9-dnsutils (dig), whois, iputils-ping, openssl, curl.
+- subfinder 2.17.0 (not in Debian), downloaded and checked against its pinned SHA-256, installed as `/usr/local/bin/subfinder`. amd64 and arm64 only.
+- Any failure stops the install and names the step. A second run changes nothing.
 
-Verify the install without launching the menu:
+## Any other distribution
+
+`install.sh` stops and prints the package list: install them with your package manager, and subfinder from <https://github.com/projectdiscovery/subfinder>. Or use RedZone below.
+
+## RedZone box
+
+[RedZone](https://github.com/WhiteMuush/RedZone) runs Kraken in a hardened Debian box on any Linux distribution, from the same `box.conf`:
 
 ```bash
-./kraken.sh --help
-./kraken.sh --version      # Kraken Pentest Framework v1.2.0
+cd /path/to/Kraken && redzone run .   # the first run registers the toolkit
+redzone kraken                        # afterwards, from any folder
 ```
 
-## Recommended external tools
-
-Kraken wraps third-party tools. Install only the ones you need, see
-`requirements.txt` in the repository for the full list.
-
-| Tool | Used by | Install hint |
-|------|---------|--------------|
-| `dig` (dnsutils / bind-tools) | Reconnaissance (preferred resolver) | `apt install dnsutils` |
-| `host`, `whois` | Reconnaissance | `apt install bind9-host whois` |
-| `subfinder` | Reconnaissance (subdomains) | `go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest` |
-| `nmap` | Port scanning | `apt install nmap` |
-| `curl` | Web enumeration, vulnerability checks | `apt install curl` |
-| `openssl` | Vulnerability assessment (TLS) | `apt install openssl` |
-
-Other tools listed in `requirements.txt` (amass, masscan, ffuf,
-gobuster, nuclei, …) are targets for future modules and are not yet
-wired into the menu.
-
-## Checking what Kraken can see
-
-Launch Kraken and open the **Configuration** view (`C` in the main
-menu). It lists which tools are detected on `PATH` and which are
-missing, plus session and storage statistics. See [[Usage]].
-
-## Updating
-
-```bash
-cd Kraken
-git pull
-```
-
-Sessions are stored outside the repository tree by default
-(`kraken_output/`, gitignored), so updating never touches your results.
+- The box grants NET_RAW on the host network for nmap.
+- Rootless podman denies raw sockets on the host network: nmap then runs a TCP connect scan on its own.
+- Sessions are kept in `~/.local/share/redzone/kraken/kraken_output/`.

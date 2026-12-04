@@ -1,72 +1,44 @@
 # Usage
 
-Kraken is interactive. Run it with no arguments to launch the menu, or
-pass a flag for one-shot information.
-
-## Command line
+## Menu
 
 ```bash
-./kraken.sh            # launch the interactive menu
-./kraken.sh --help     # usage summary, then exit
-./kraken.sh --version  # print name and version, then exit
+./kraken.sh
 ```
 
-Any other argument prints usage and exits non-zero.
+1. Pick a session: an existing name continues it, a new one creates it.
+2. Pick a module (`1` to `5`). Missing values are asked for.
+3. `C` shows the session, the sessions on disk and which tools are found. `Q` quits.
 
-On launch Kraken:
+A failure or `Ctrl+C` stops the module and returns to the menu.
 
-1. Warns if you are running as **root** (raw-socket scans need it, but
-   it proceeds with caution).
-2. Checks for the recommended tools (`nmap`, `curl`, `host`) and warns
-   about any that are missing.
-3. Bootstraps a **session** (see [[Session Management]]).
-4. Enters the main menu loop.
+## Commands
 
-## The main menu
-
-```
-[1] Reconnaissance Module
-[2] Port Scanning Module
-[3] Web Enumeration Module
-[4] Vulnerability Assessment
-[5] Generate Report
-
-[C] Configuration
-[Q] Quit
+```bash
+./kraken.sh recon  --target example.com --session acme
+./kraken.sh scan   --target 10.0.0.5 --session acme
+./kraken.sh web    --url https://example.com/app --session acme
+./kraken.sh vuln   --target example.com --port 8443 --session acme
+./kraken.sh report --session acme
+./kraken.sh sessions
+./kraken.sh --help
 ```
 
-Type the key and press Enter. Each module prompts for a target,
-creates its output subdirectory, runs its steps and returns to the
-menu. Nothing aborts the loop, a failed tool just logs a warning.
+- Without `--session`: `$KRAKEN_SESSION`, else `session_<YYYYMMDD>` (one per day).
+- A URL without a scheme gets `http://`.
+- `report` needs an existing session.
 
-## A typical workflow
+Every module, step and file: [Modules](Modules).
 
-```text
-1  → recon example.com      # DNS, subdomains, WHOIS
-2  → scan example.com       # open ports + service versions
-3  → web http://example.com # headers, directories, tech, robots
-4  → vuln example.com       # TLS, HTTP methods, security headers
-5  → report                 # aggregate everything into one report
-```
+## Exit codes
 
-Because every module writes into the **same session directory**, the
-report in step 5 picks up the results of steps 1–4 automatically.
+| Code | Meaning |
+|---|---|
+| 0 | every step succeeded |
+| 1 | a step failed, invalid input, or a required tool is missing |
+| 2 | bad usage: unknown command or option, an option without a value |
+| other | nmap's own exit code, for `scan` |
 
-## Reading the output
+## Privileges
 
-- Live progress is printed with level-tagged, timestamped log lines:
-  `[*]` step, `[i]` info, `[+]` success, `[!]` warning, `[x]` error.
-- Every log line is also mirrored, without color codes, into
-  `kraken.log` inside the session directory, giving an audit trail of
-  exactly what was run and when.
-- Each module prints where its results were saved.
-
-See [[Output Structure]] for the full directory layout and
-[[Reporting]] for the aggregated report.
-
-## The Configuration view
-
-Press `C` to open a read-only status panel showing the Kraken version,
-current user and working directory, the active session (name, output
-path, file/scan counts, size), which tools are installed, basic system
-info and total storage used across all sessions.
+Kraken never calls `sudo`. When no raw socket can be opened (not root, no NET_RAW, rootless podman), nmap runs with `--unprivileged`: a TCP connect scan, announced once.

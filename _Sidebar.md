@@ -1,29 +1,24 @@
 ### Kraken
 
-- [[Home]]
+**[Home](Home)**
 
 **Getting started**
-- [[Installation]]
-- [[Usage]]
-- [[Configuration]]
+- [Installation](Installation)
+- [Usage](Usage)
 
 **Reference**
-- [[Architecture]]
-- [[Output Structure]]
-- [[Session Management]]
+- [Modules](Modules)
+- [Sessions & Output](Sessions-and-Output)
+- [Configuration](Configuration)
+- [Input Validation](Input-Validation)
 
-**Modules**
-- [[Modules]]
-- [[Reconnaissance]]
-- [[Port Scanning]]
-- [[Web Enumeration]]
-- [[Vulnerability Assessment]]
-- [[Reporting]]
+**Internals**
+- [Architecture](Architecture)
+- [Extending Kraken](Extending-Kraken)
 
-**Development**
-- [[Extending Kraken]]
-- [[Contributing]]
-
-**More**
-- [[FAQ]]
-- [[Disclaimer & Legal]]
+**Project**
+- [Contributing](Contributing)
+- [Disclaimer & Legal](Disclaimer-&-Legal)
+- [Troubleshooting](Troubleshooting)
+- [FAQ](FAQ)
+- [Changelog](Changelog)
